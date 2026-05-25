@@ -1,127 +1,101 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login & Signup Prem</title>
-  <!-- Deployed via GitHub Actions - 2026-05-17 -->
-</head>
-<body style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;background:#0f172a;height:100vh;display:flex;align-items:center;justify-content:center;">
-
-  <div style="width:900px;max-width:95%;background:#ffffff;border-radius:20px;overflow:hidden;display:flex;box-shadow:0 20px 50px rgba(0,0,0,0.25);">
-
-    <!-- Left Side -->
-    <div style="flex:1;background:linear-gradient(135deg,#2563eb,#7c3aed);padding:60px;color:white;display:flex;flex-direction:column;justify-content:center;">
-      <h1 style="font-size:42px;margin-bottom:15px;">Welcome Back</h1>
-      <p style="font-size:16px;line-height:1.7;opacity:0.9;">
-        Sign in to continue accessing your dashboard and manage your account securely..
-      </p>
-
-      <p style="font-size:16px;line-height:1.7;opacity:0.9;">Ran via Github Action Script</p>
-
-
-      <div style="margin-top:40px;">
-        <button onclick="showLogin()" style="padding:14px 28px;border:none;border-radius:10px;background:white;color:#2563eb;font-size:16px;font-weight:bold;cursor:pointer;margin-right:10px;">
-          Login
+<div class="weather-container">
+  <!-- Compact Header with Search -->
+  <div class="header-search-section" @fadeIn>
+    <div class="header-inline">
+      <div class="title-section">
+        <mat-icon class="title-icon">wb_sunny</mat-icon>
+        <h1 class="title">Weather Finder</h1>
+      </div>
+      
+      <div class="search-form">
+        <mat-form-field appearance="outline" class="city-input">
+          <mat-label>City Name</mat-label>
+          <input 
+            matInput 
+            [(ngModel)]="city" 
+            (keypress)="onKeyPress($event)"
+            placeholder="e.g., London, Tokyo"
+            [disabled]="loading">
+          <mat-icon matPrefix>location_on</mat-icon>
+        </mat-form-field>
+        
+        <button 
+          mat-raised-button 
+          color="primary" 
+          class="search-button"
+          (click)="searchWeather()"
+          [disabled]="loading || !city.trim()">
+          <mat-icon *ngIf="!loading">search</mat-icon>
+          <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+          <span *ngIf="!loading">Search</span>
         </button>
-
-        <button onclick="showSignup()" style="padding:14px 28px;border:2px solid white;border-radius:10px;background:transparent;color:white;font-size:16px;font-weight:bold;cursor:pointer;">
-          Sign Up
-        </button>
       </div>
-    </div>
-
-    <!-- Right Side -->
-    <div style="flex:1;padding:50px;background:#f8fafc;">
-
-      <!-- Login Form -->
-      <div id="loginForm">
-        <h2 style="font-size:32px;color:#0f172a;margin-bottom:10px;">Login</h2>
-        <p style="color:#64748b;margin-bottom:30px;">
-          Access your account
-        </p>
-
-        <form>
-          <div style="margin-bottom:20px;">
-            <label style="display:block;margin-bottom:8px;color:#334155;font-weight:bold;">Email</label>
-            <input type="email" placeholder="Enter your email"
-              style="width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;box-sizing:border-box;" />
-          </div>
-
-          <div style="margin-bottom:20px;">
-            <label style="display:block;margin-bottom:8px;color:#334155;font-weight:bold;">Password</label>
-            <input type="password" placeholder="Enter your password"
-              style="width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;box-sizing:border-box;" />
-          </div>
-
-          <button type="submit"
-            style="width:100%;padding:15px;background:#2563eb;color:white;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;">
-            Login
-          </button>
-        </form>
-      </div>
-
-      <!-- Signup Form -->
-      <div id="signupForm" style="display:none;">
-        <h2 style="font-size:32px;color:#0f172a;margin-bottom:10px;">Create Account</h2>
-        <p style="color:#64748b;margin-bottom:30px;">
-          Join us today
-        </p>
-
-        <form>
-          <div style="margin-bottom:20px;">
-            <label style="display:block;margin-bottom:8px;color:#334155;font-weight:bold;">Full Name</label>
-            <input type="text" placeholder="Enter your name"
-              style="width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;box-sizing:border-box;" />
-          </div>
-
-          <div style="margin-bottom:20px;">
-            <label style="display:block;margin-bottom:8px;color:#334155;font-weight:bold;">Email</label>
-            <input type="email" placeholder="Enter your email"
-              style="width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;box-sizing:border-box;" />
-          </div>
-
-          <div style="margin-bottom:20px;">
-            <label style="display:block;margin-bottom:8px;color:#334155;font-weight:bold;">Password</label>
-            <input type="password" placeholder="Create a password"
-              style="width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;box-sizing:border-box;" />
-          </div>
-
-          <button type="submit"
-            style="width:100%;padding:15px;background:#7c3aed;color:white;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;">
-            Sign Up
-          </button>
-        </form>
-      </div>
-
     </div>
   </div>
 
-  <script>
-    function showLogin() {
-      document.getElementById('loginForm').style.display = 'block';
-      document.getElementById('signupForm').style.display = 'none';
-    }
+  <!-- Error Message -->
+  <div *ngIf="error" class="error-message" @fadeIn>
+    <mat-card class="error-card">
+      <mat-card-content>
+        <mat-icon color="warn">error_outline</mat-icon>
+        <span>{{ error }}</span>
+      </mat-card-content>
+    </mat-card>
+  </div>
 
-    function showSignup() {
-      document.getElementById('loginForm').style.display = 'none';
-      document.getElementById('signupForm').style.display = 'block';
-    }
-  </script>
+  <!-- Weather Display -->
+  <div *ngIf="weatherData" class="weather-display" @fadeIn>
+    <!-- Combined Location and Current Weather -->
+    <div class="main-weather-section">
+      <mat-card class="combined-weather-card">
+        <mat-card-content>
+          <div class="weather-header">
+            <div class="location-section">
+              <div class="location-title">
+                <mat-icon class="location-icon">place</mat-icon>
+                <h2>{{ weatherData.location.name }}</h2>
+              </div>
+              <p class="location-details">
+                {{ weatherData.location.region }}, {{ weatherData.location.country }}
+              </p>
+              <p class="location-time">
+                <mat-icon>schedule</mat-icon>
+                {{ weatherData.location.localtime }}
+              </p>
+            </div>
+            
+            <div class="weather-main">
+              <div class="weather-icon-container">
+                <img 
+                  [src]="'https:' + weatherData.current.condition.icon" 
+                  alt="{{ weatherData.current.condition.text }}"
+                  class="weather-icon">
+              </div>
+              <div class="weather-temp">
+                <h1 class="temperature">{{ weatherData.current.temp_c }}°C</h1>
+                <p class="condition">{{ weatherData.current.condition.text }}</p>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
 
-</body>
-</html>
+    <!-- Weather Details Grid -->
+    <div class="weather-details-grid" @listAnimation>
+      <mat-card *ngFor="let detail of weatherDetails" class="detail-card">
+        <mat-card-content>
+          <div class="detail-content">
+            <mat-icon class="detail-icon">{{ detail.icon }}</mat-icon>
+            <div class="detail-info">
+              <p class="detail-label">{{ detail.label }}</p>
+              <p class="detail-value">{{ detail.value }}</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
 
 
-
-
-<h1>Angular REST API Demo</h1>
-
-<p>
-This project consumes a public REST API without any API key.
-</p>
-
-<div *ngFor="let post of posts" class="card">
-  <h3>{{ post.title }}</h3>
-  <p>{{ post.body }}</p>
+  </div>
 </div>
