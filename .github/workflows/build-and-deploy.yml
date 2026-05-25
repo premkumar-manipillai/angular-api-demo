@@ -45,6 +45,6 @@ jobs:
       - name: Deploy to S3
         if: github.ref == 'refs/heads/main'
         env:
-          S3_BUCKET: my-tf-test-epos300-bucket-100
+          S3_BUCKET: my-tfm-test-epos300-bucket-101
         run: |
           aws s3 sync dist/angular-api-demo/ s3://$S3_BUCKET/ --delete
